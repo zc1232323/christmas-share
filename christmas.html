@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圣诞快乐 🎄</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0F172A; /* 深蓝夜空背景，凸显雪花 */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 容器 - 确保在雪花上层 */
+        .container {
+            text-align: center;
+            padding: 50px 80px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 10; /* 容器层级高于雪花 */
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 40px;
+            color: #F8FAFC;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            letter-spacing: 2px;
+        }
+        
+        /* 圣诞树容器 */
+        .christmas-tree {
+            position: relative;
+            width: 445px;
+            height: 445px;
+            margin: 0 auto 50px;
+            filter: drop-shadow(0 0 20px rgba(22, 163, 74, 0.3));
+        }
+
+        #christmasTreeCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            filter: drop-shadow(0 0 18px rgba(22, 163, 74, 0.25)) contrast(1.05);
+            background: rgba(15, 23, 42, 0.1);
+        }
+
+        /* 圣诞树星星 */
+        .tree-star {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+            color: #FBBF24;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+            animation: starTwinkle 2s infinite alternate;
+            z-index: 15;
+        }
+        
+        /* 礼物盒 */
+        .gift {
+            font-size: 4rem;
+            cursor: pointer;
+            margin-bottom: 30px;
+            animation: bounce 2s infinite alternate;
+        }
+        
+        /* 祝福语弹窗 */
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: white;
+            color: #0F172A;
+            padding: 25px 50px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+        }
+        
+        .message.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        /* ========== 替换为第一个代码的雪花样式 ========== */
+        .snow {
+            position: absolute;
+            color: white;
+            user-select: none;
+            animation: fall linear infinite;
+            opacity: 0.8;
+        }
+        
+        /* 音乐提示 */
+        .auto-play-tip {
+            font-size: 14px;
+            color: #fff8f8;
+            margin: 10px 0 15px;
+            text-align: center;
+        }
+        
+        /* 隐藏音乐控制 */
+        .music-controls, .control-row, .slider-container, .backup-play-btn, .btn {
+            display: none !important;
+        }
+        
+        /* 动画定义 */
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+        
+        /* 替换为第一个代码的雪花下落动画 */
+        @keyframes fall {
+            to { transform: translateY(100vh); opacity: 0; }
+        }
+        
+        @keyframes starTwinkle {
+            0% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+        }
+        
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .container { padding: 30px 40px; margin: 0 20px; }
+            h1 { font-size: 2rem; }
+            .christmas-tree { width: 300px; height: 300px; }
+            .tree-star { font-size: 30px; top: 5px; }
+            .gift { font-size: 3rem; }
+            .message { font-size: 1.2rem; padding: 20px 30px; margin: 0 20px; }
+        }
+
+        @media (max-width: 480px) {
+            .christmas-tree { width: 220px; height: 220px; }
+            .tree-star { font-size: 25px; top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 移除原复杂雪花容器，直接用body承载雪花 -->
+    <div class="container">
+        <h1>🎄 圣诞快乐 🎄</h1>
+        <div class="christmas-tree">
+            <div class="tree-star">⭐</div>
+            <canvas id="christmasTreeCanvas" width="445" height="445"></canvas>
+        </div>
+        <div class="gift" id="gift">🎁</div>
+
+        <div>
+            <p class="auto-play-tip">点击页面任意位置播放圣诞旋律 🎵</p>
+            <audio id="autoPlayAudio" loop preload="auto" class="w-full mt-4">
+                <source src="christmas-song.mp3" type="audio/mpeg">
+            </audio>
+            <div class="music-controls">
+                <div class="control-row">
+                    <button id="playBtn" class="btn bg-green-500">播放 🎵</button>
+                    <button id="pauseBtn" class="btn bg-blue-500">暂停 ⏸️</button>
+                </div>
+                <div class="slider-container">
+                    <div class="slider-label">音量</div>
+                    <input type="range" id="volumeSlider" class="slider" min="0" max="1" step="0.1" value="0.7">
+                </div>
+                <div class="slider-container">
+                    <div class="slider-label">播放速度</div>
+                    <input type="range" id="speedSlider" class="slider" min="0.5" max="2" step="0.1" value="1">
+                    <div class="speed-display" id="speedDisplay">1.0x</div>
+                </div>
+            </div>
+            <button id="backupPlayBtn" class="backup-play-btn">点击播放圣诞歌 🎵</button>
+        </div>
+    </div>
+    
+    <div class="message" id="message"></div>
+
+    <script>
+        // 祝福语
+        const messages = [
+            "圣诞快乐，平安喜乐 ❤️",
+            "愿圣诞的美好与你相伴 ✨",
+            "冬日温暖，圣诞快乐 ❄️",
+            "圣诞安康，万事顺意 🎁",
+            "喜乐常伴，圣诞快乐 🎄"
+        ];
+        
+        // ========== 替换为第一个代码的雪花生成逻辑 ==========
+        setInterval(() => {
+            const snow = document.createElement('div');
+            snow.className = 'snow';
+            snow.textContent = '❄️';
+            snow.style.left = Math.random()*100 + 'vw';
+            snow.style.top = '-20px';
+            snow.style.fontSize = Math.random()*20 + 10 + 'px';
+            snow.style.opacity = Math.random()*0.8 + 0.2;
+            snow.style.animationDuration = Math.random()*10 + 5 + 's';
+            document.body.appendChild(snow);
+            setTimeout(() => snow.remove(), 15000);
+        }, 300);
+        
+        // 礼物盒点击逻辑
+        const gift = document.getElementById('gift');
+        const message = document.getElementById('message');
+        
+        gift.addEventListener('click', () => {
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            message.textContent = randomMsg;
+            message.classList.add('show');
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 3000);
+        });
+        
+        // Canvas圣诞树（保留原有逻辑）
+        (function() {
+            const canvas = document.getElementById('christmasTreeCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width = 445;
+            const H = canvas.height = 445;
+            let D = 0;
+            
+            const M = Math;
+            const Q = M.random;
+            const J = [];
+            const U = 16;
+            const T = M.sin;
+            const E = M.sqrt;
+            const treeElements = [];
+            
+            for (let k = 0, O = 0; (x = z = j = i = k < 200); k++) {
+                const el = k ? canvas.cloneNode(0) : canvas;
+                el.width = k ? 32 : W;
+                el.height = k ? 32 : H;
+                const elCtx = el.getContext('2d');
+                treeElements[k] = el;
+                
+                if ((k > 10) | !k) {
+                    elCtx.font = "60px Impact";
+                    const V = "rgba(";
+                    for (i = 0; i < 7; ) {
+                        const I = i * U;
+                        elCtx.fillStyle = k 
+                            ? k == 13 
+                                ? V + "205,205,215,.2)"
+                                : k % 3 === 0 
+                                    ? V + "239, 68, 68, .6)"
+                                    : k % 3 === 1
+                                        ? V + "251, 191, 36, .6)"
+                                        : V + (147 + I) + "," + (k % 2 ? 128 + I : 0) + "," + I + ",.5)"
+                            : "#e0e6d6";
+                        elCtx.beginPath();
+                        elCtx.arc(
+                            U - i / 3,
+                            24 - i / 2,
+                            k == 13 ? 4 - i++ / 2 : 8 - i++,
+                            0,
+                            M.PI * 2,
+                            1
+                        );
+                        elCtx.fill();
+                    }
+                } else {
+                    for (i = 0; i < W; i++) {
+                        const x = T(i);
+                        const y = Q() * 2 - 1;
+                        const D_val = x * x + y * y;
+                        const B = E(D_val - x / 0.9 - 1.5 * y + 1);
+                        const L = k / 9 + 0.8;
+                        const R = (67 * (B + 1) * L) >> 1;
+                        if (D_val < 1) {
+                            elCtx.beginPath();
+                            elCtx.strokeStyle = `rgba(${100 + R},${180 + ((R + B * L) >> 0)},80,.15)`;
+                            elCtx.lineWidth = 1.2;
+                            elCtx.moveTo(U + x * 8, U + y * 8);
+                            elCtx.lineTo(U + x * U, U + y * U);
+                            elCtx.stroke();
+                        }
+                    }
+                }
+                
+                for (let y = M.floor(k + E(k++) * 30), R = Q() * W, j = 0, P = 3; j < y; ) {
+                    J[O++] = [
+                        (x += T(R) * P + Q() * 6 - 3),
+                        (y += Q() * U - 8),
+                        (z += T(R - 11) * P + Q() * 6 - 3),
+                        ((j / y) * 20 + (((j += U) > y) & (Q() > 0.7) ? Q() * 5 : 0)) >> 1,
+                    ];
+                }
+            }
+            
+            function drawTree() {
+                const A = T(D - 11);
+                ctx.clearRect(0, 0, W, W);
+                
+                J.sort((m, l) => (l ? (m[2] - l[2]) * A + (l[0] - m[0]) * T(D) : 0));
+                
+                for (let i = 0; J[i]; i++) {
+                    const L = J[i];
+                    const elemIndex = L[3] + 1;
+                    if (treeElements[elemIndex]) {
+                        ctx.drawImage(
+                            treeElements[elemIndex],
+                            (207 + L[0] * A + L[2] * T(D)) >> 0,
+                            L[1] >> 1
+                        );
+                    }
+                    
+                    if (i == 2000) {
+                        ctx.fillStyle = "#FBBF24";
+                        ctx.font = "bold 28px Microsoft YaHei, Impact";
+                        ctx.textAlign = "center";
+                        ctx.textShadow = "0 0 8px rgba(251, 191, 36, 0.6)";
+                        ctx.fillText("Merry Christmas!", W/2, H - 20);
+                    }
+                    
+                    if (!(i % 6) && treeElements[13]) {
+                        ctx.drawImage(
+                            treeElements[13],
+                            (157 * (i * i) + T(D * 5 + i * i) * 5) % W >> 0,
+                            (113 * i + (D * i) / 60) % (290 + i / 99) >> 0
+                        );
+                    }
+                }
+                
+                D += 0.018;
+                requestAnimationFrame(drawTree);
+            }
+            
+            drawTree();
+        })();
+        
+        // 音乐播放逻辑
+        const audio = document.getElementById('autoPlayAudio');
+        const backupBtn = document.getElementById('backupPlayBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const speedSlider = document.getElementById('speedSlider');
+        const autoPlayTip = document.querySelector('.auto-play-tip');
+        let playTried = false;
+        
+        audio.volume = 0.7;
+        audio.playbackRate = 1.0;
+        
+        volumeSlider.addEventListener('input', function() {
+            audio.volume = this.value;
+        });
+        
+        speedSlider.addEventListener('input', function() {
+            audio.playbackRate = this.value;
+            document.getElementById('speedDisplay').textContent = this.value + 'x';
+        });
+        
+        function triggerAutoPlay() {
+            if (playTried || !audio.paused) return;
+            playTried = true;
+            
+            audio.play().then(() => {
+                autoPlayTip.textContent = '圣诞快乐 🎄 音乐播放中';
+                backupBtn.style.display = 'none';
+            }).catch(err => {
+                autoPlayTip.textContent = '点击页面任意位置即可播放圣诞音乐 🎵';
+                backupBtn.style.display = 'block';
+            });
+        }
+        
+        setTimeout(triggerAutoPlay, 500);
+        document.body.addEventListener('touchstart', triggerAutoPlay, { once: true });
+        document.body.addEventListener('click', triggerAutoPlay, { once: true });
+        
+        backupBtn.addEventListener('click', () => {
+            audio.play().then(() => {
+                autoPlayTip.textContent = '圣诞快乐 🎄 音乐播放中';
+                backupBtn.style.display = 'none';
+            }).catch(err => {
+                if (navigator.userAgent.includes('MicroMessenger')) {
+                    alert('请开启权限：长按页面空白处→权限管理→允许音频');
+                } else {
+                    alert('请在浏览器设置中允许声音权限');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
